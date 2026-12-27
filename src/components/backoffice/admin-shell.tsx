@@ -1,0 +1,14 @@
+'use client';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { LayoutDashboard, Newspaper, Rss, Bot, Tags, Images, Megaphone, PanelsTopLeft, Files, Users, Search, ChartNoAxesCombined, Settings, ScrollText, Trash2, LogOut, ExternalLink, Menu, X } from 'lucide-react';
+import { supabaseBrowser } from '@/lib/supabase/client';
+const items = [
+ ['Overview','/backoffice',LayoutDashboard],['Articles','/backoffice/articles',Newspaper],['Trash','/backoffice/trash',Trash2],['Content Fetching','/backoffice/fetching',Rss],['AI Writing (Gemini)','/backoffice/ai',Bot],['Categories','/backoffice/categories',Tags],['Media Library','/backoffice/media',Images],['Advertisements','/backoffice/ads',Megaphone],['Homepage Manager','/backoffice/homepage',PanelsTopLeft],['Menus & Pages','/backoffice/pages',Files],['Users & Roles','/backoffice/users',Users],['SEO & Meta','/backoffice/seo',Search],['Reports & Analytics','/backoffice/reports',ChartNoAxesCombined],['Settings','/backoffice/settings',Settings],['System Logs','/backoffice/logs',ScrollText]
+] as const;
+export default function AdminShell({children,user}:{children:React.ReactNode;user:{email:string;name:string;role:string}}){
+ const path=usePathname(); const router=useRouter(); const [open,setOpen]=useState(false); const [busy,setBusy]=useState(false);
+ async function logout(){setBusy(true);try{await supabaseBrowser().auth.signOut();}finally{router.replace('/backoffice/login');router.refresh();}}
+ return <div className="bo-shell"><aside className={`bo-sidebar ${open?'bo-sidebar-open':''}`}><div className="bo-brand"><img src="/images/nlm-logo.webp" alt="NLM"/><span>BACKOFFICE</span><button className="bo-close" onClick={()=>setOpen(false)} aria-label="Close menu"><X size={19}/></button></div><nav>{items.map(([label,href,Icon])=><Link onClick={()=>setOpen(false)} key={href} href={href} className={(href==='/backoffice'?path===href:path===href||path.startsWith(href+'/'))?'active':''}><Icon size={17}/><span>{label}</span></Link>)}</nav><Link className="bo-view-site" href="/"><ExternalLink size={16}/> View Website</Link></aside>{open&&<button className="bo-scrim" onClick={()=>setOpen(false)} aria-label="Close navigation"/>}<section className="bo-workspace"><header className="bo-topbar"><button className="bo-menu-toggle" onClick={()=>setOpen(true)} aria-label="Open navigation"><Menu/></button><div className="bo-top-title">{items.find(x=>x[1]===path)?.[0]||'Backoffice'}</div><div className="bo-account"><span className="bo-avatar">{user.name.slice(0,1).toUpperCase()}</span><span><b>{user.name}</b><small>{user.role.replace('_',' ')}</small></span><button onClick={logout} disabled={busy} title="Sign out"><LogOut size={17}/><span>{busy?'Signing out':'Logout'}</span></button></div></header><main className="bo-content">{children}</main></section></div>
+}

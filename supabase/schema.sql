@@ -2,7 +2,7 @@
 create extension if not exists pgcrypto;
 create table if not exists public.profiles (
  user_id uuid primary key references auth.users(id) on delete cascade,
- full_name text not null default '', role text not null default 'author' check (role in ('super_admin','admin','editor','author')),
+ full_name text not null default '', email text, role text not null default 'author' check (role in ('super_admin','admin','editor','author')),
  created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
 create table if not exists public.categories (
@@ -57,3 +57,30 @@ create policy "admins manage media metadata" on public.media_assets for all usin
 create policy "public read homepage slots" on public.homepage_slots for select using (true);
 create policy "admins manage homepage slots" on public.homepage_slots for all using (public.is_admin()) with check (public.is_admin());
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values ('nloaded-media','nloaded-media',true,12582912,array['image/webp','image/jpeg','image/png']) on conflict(id) do nothing;
+
+-- Public article comments. New comments remain pending until moderated by an editor.
+create table if not exists public.comments (
+ id uuid primary key default gen_random_uuid(),
+ article_slug text not null references public.articles(slug) on delete cascade,
+ name text not null check (char_length(name) between 1 and 70),
+ comment text not null check (char_length(comment) between 3 and 2000),
+ status text not null default 'pending' check (status in ('pending','approved','rejected')),
+ created_at timestamptz not null default now()
+);
+create index if not exists comments_article_status_idx on public.comments(article_slug,status,created_at desc);
+alter table public.comments enable row level security;
+create policy "public read approved comments" on public.comments for select using (status = 'approved');
+create policy "admins moderate comments" on public.comments for all using (public.is_admin()) with check (public.is_admin());
+
+-- Backoffice lifecycle fields and editable static pages.
+alter table public.profiles add column if not exists email text;
+alter table public.articles add column if not exists deleted_at timestamptz;
+create index if not exists articles_deleted_at_idx on public.articles(deleted_at);
+create table if not exists public.site_pages (
+ id uuid primary key default gen_random_uuid(), title text not null, slug text not null unique,
+ body_html text not null default '', status text not null default 'draft' check(status in ('draft','published')),
+ seo_title text, seo_description text, created_at timestamptz not null default now(), updated_at timestamptz not null default now()
+);
+alter table public.site_pages enable row level security;
+create policy "public read published pages" on public.site_pages for select using(status='published');
+create policy "admins manage pages" on public.site_pages for all using(public.is_admin()) with check(public.is_admin());
