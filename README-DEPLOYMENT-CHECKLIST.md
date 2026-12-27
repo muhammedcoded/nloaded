@@ -41,3 +41,13 @@ RSS availability does not grant permission to republish full articles or reuse i
 ## Build note
 
 The Tailwind/PostCSS packages are pinned to the stable 4.1.11 line to avoid the newer dependency combination that produced the `magic-string` ESM/CommonJS build failure in the previous Railway logs. The build still must be run locally after `npm install` before deployment.
+
+
+## Backoffice first administrator login repair
+1. Keep the existing Auth user. Do not create another user if the email is already listed under Authentication > Users.
+2. Run `supabase/admin-setup.sql` in Supabase SQL Editor after replacing `REPLACE_WITH_YOUR_EXACT_SUPABASE_LOGIN_EMAIL` with the exact Auth email.
+3. Add `BACKOFFICE_SUPER_ADMIN_EMAIL` to Railway Variables with that same email. This allows the server to safely repair/provision the first super-admin profile after a successful password login.
+4. Confirm `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` are set. The service-role key must remain server-only.
+5. Redeploy Railway, then sign in at `/backoffice/login`.
+
+If the login still fails, read the exact message displayed by the login form. It now distinguishes missing server configuration from a missing/incorrect profile role.
