@@ -2,10 +2,10 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { LayoutDashboard, Newspaper, Rss, Bot, Tags, Images, Megaphone, PanelsTopLeft, Files, Users, Search, ChartNoAxesCombined, Settings, ScrollText, Trash2, LogOut, ExternalLink, Menu, X } from 'lucide-react';
+import { LayoutDashboard, Newspaper, Rss, Bot, Tags, Images, Megaphone, PanelsTopLeft, Files, Users, Search, ChartNoAxesCombined, Settings, ScrollText, Trash2, MessageSquare, LogOut, ExternalLink, Menu, X } from 'lucide-react';
 import { supabaseBrowser } from '@/lib/supabase/client';
 const items = [
- ['Overview','/backoffice',LayoutDashboard],['Articles','/backoffice/articles',Newspaper],['Trash','/backoffice/trash',Trash2],['Content Fetching','/backoffice/fetching',Rss],['AI Writing (Gemini)','/backoffice/ai',Bot],['Categories','/backoffice/categories',Tags],['Media Library','/backoffice/media',Images],['Advertisements','/backoffice/ads',Megaphone],['Homepage Manager','/backoffice/homepage',PanelsTopLeft],['Menus & Pages','/backoffice/pages',Files],['Users & Roles','/backoffice/users',Users],['SEO & Meta','/backoffice/seo',Search],['Reports & Analytics','/backoffice/reports',ChartNoAxesCombined],['Settings','/backoffice/settings',Settings],['System Logs','/backoffice/logs',ScrollText]
+ ['Overview','/backoffice',LayoutDashboard],['Articles','/backoffice/articles',Newspaper],['Trash','/backoffice/trash',Trash2],['Comments','/backoffice/comments',MessageSquare],['Content Fetching','/backoffice/fetching',Rss],['AI Writing (Gemini)','/backoffice/ai',Bot],['Categories','/backoffice/categories',Tags],['Media Library','/backoffice/media',Images],['Advertisements','/backoffice/ads',Megaphone],['Homepage Manager','/backoffice/homepage',PanelsTopLeft],['Menus & Pages','/backoffice/pages',Files],['Users & Roles','/backoffice/users',Users],['SEO & Meta','/backoffice/seo',Search],['Reports & Analytics','/backoffice/reports',ChartNoAxesCombined],['Settings','/backoffice/settings',Settings],['System Logs','/backoffice/logs',ScrollText]
 ] as const;
 export default function AdminShell({children,user}:{children:React.ReactNode;user:{email:string;name:string;role:string}}){
  const path=usePathname(); const router=useRouter(); const [open,setOpen]=useState(false); const [busy,setBusy]=useState(false);

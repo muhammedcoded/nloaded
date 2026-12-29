@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. The homepage loads 18 bundled editorial starter articles from `src/data/articles.ts`. These are evergreen sample explainers, not breaking-news claims. The home page has the approved layout: white logo header, top banner ad placeholder, red important-page navigation, closed category drawer, left/right vertical ad placeholders, hero with four incoming stories, eight Top Stories, an inline ad placeholder, 15-item Latest Updates list with excerpt below the title and Read More button, pagination, and footer.
+Open http://localhost:3000. The homepage loads 18 bundled editorial starter articles from `src/data/articles.ts`. These are evergreen sample explainers, not breaking-news claims. The home page has the approved layout: white logo header, top banner ad placeholder, red important-page navigation, closed category drawer, left/right vertical ad placeholders, hero with four incoming stories, six Top Stories, an inline ad placeholder, 15-item Latest Updates list with excerpt below the title and Read More button, pagination, and footer.
 
 ## Railway variables
 

@@ -18,7 +18,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   let comments: any[] = [];
 
   if (db) {
-    const { data } = await db.from('articles').select('*').eq('slug', slug).eq('status', 'published').maybeSingle();
+    const { data } = await db.from('articles').select('*').eq('slug', slug).eq('status', 'published').is('deleted_at', null).maybeSingle();
     if (data) article = { ...data, image: data.image_url, publishedAt: data.published_at, body_html: data.body_html };
     const { data: approved } = await db.from('comments').select('id,name,comment,created_at').eq('article_slug', slug).eq('status', 'approved').order('created_at', { ascending: false }).limit(50);
     comments = approved || [];
@@ -29,7 +29,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const sections = Array.isArray(article.body) ? article.body : [];
   const hasHtml = typeof article.body_html === 'string' && article.body_html.trim().length > 0;
 
-  const related = (db ? await db.from('articles').select('slug,title,category,image_url,published_at').eq('status','published').neq('slug',slug).order('published_at',{ascending:false}).limit(4) : {data: [] as any[]}).data || [];
+  const related = (db ? await db.from('articles').select('slug,title,category,image_url,published_at').eq('status','published').is('deleted_at',null).neq('slug',slug).order('published_at',{ascending:false}).limit(4) : {data: [] as any[]}).data || [];
   const relatedItems = related.length ? related : localArticles.filter(item => item.slug !== slug).slice(0,4).map(item => ({slug:item.slug,title:item.title,category:item.category,image_url:item.image,published_at:item.publishedAt}));
 
   return <>

@@ -1,15 +1,21 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-const ALLOWED_ROLES = new Set(['super_admin', 'admin', 'editor', 'author']);
-
+/**
+ * Middleware is deliberately responsible only for refreshing/verifying the
+ * Supabase session. Role authorization is performed in the protected server
+ * layout using the service-role client, avoiding profile RLS recursion or
+ * stale role reads in middleware.
+ */
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (pathname === '/backoffice/login') return NextResponse.next();
+  if (pathname === '/backoffice/login' || pathname.startsWith('/api/backoffice/')) {
+    return NextResponse.next();
+  }
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!supabaseUrl || !supabaseKey) {
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!supabaseUrl || !supabaseAnonKey) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = '/backoffice/login';
     loginUrl.searchParams.set('reason', 'supabase-not-configured');
@@ -17,7 +23,7 @@ export async function middleware(request: NextRequest) {
   }
 
   let response = NextResponse.next({ request });
-  const supabase = createServerClient(supabaseUrl, supabaseKey, {
+  const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (cookiesToSet: Array<{ name: string; value: string; options?: any }>) => {
@@ -32,18 +38,7 @@ export async function middleware(request: NextRequest) {
   if (error || !user) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = '/backoffice/login';
-    return NextResponse.redirect(loginUrl);
-  }
-
-  const { data: profile, error: profileError } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('user_id', user.id)
-    .maybeSingle();
-
-  if (profileError || !profile || !ALLOWED_ROLES.has(profile.role)) {
-    const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = '/backoffice/login';
+    loginUrl.searchParams.set('reason', 'session-expired');
     return NextResponse.redirect(loginUrl);
   }
 
